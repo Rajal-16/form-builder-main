@@ -1,0 +1,167 @@
+<div class="page" (click)="closeMenus()">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="title">FORM BUILDER</div>
+
+    <div class="header-actions" *ngIf="activeTab === 'builder'">
+      <button class="btn btn-outline" (click)="cancel()">
+        <span class="ico">✕</span> Cancel
+      </button>
+      <button class="btn btn-primary" (click)="goNext()">
+        <span class="ico">🔖</span> Save &amp; Next
+      </button>
+    </div>
+
+    <div class="header-actions" *ngIf="activeTab === 'code'">
+      <button class="btn btn-outline" (click)="cancel()">
+        <span class="ico">✕</span> Cancel
+      </button>
+      <button class="btn btn-primary" (click)="publishForm()">
+        <span class="ico">➤</span> Publish Form
+      </button>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs-wrapper">
+    <div class="tab" [class.active]="activeTab === 'setup'" (click)="selectTab('setup')">
+      <span class="tab-ico">🗒</span> Form Setup
+    </div>
+    <div class="tab" [class.active]="activeTab === 'builder'" (click)="selectTab('builder')">
+      <span class="tab-ico">🧩</span> Form Builder
+    </div>
+    <div class="tab" [class.active]="activeTab === 'code'" (click)="selectTab('code')">
+      <span class="tab-ico">⟁</span> Integration Code
+    </div>
+  </div>
+
+  <!-- ============ FORM BUILDER ============ -->
+  <div class="builder" *ngIf="activeTab === 'builder'">
+
+    <!-- Left palette -->
+    <div class="palette">
+      <div class="search">
+        <input type="text" placeholder="Search Name Here" [(ngModel)]="searchTerm" />
+        <span class="clear" *ngIf="searchTerm" (click)="searchTerm = ''">✕</span>
+      </div>
+
+      <div class="palette-label">Custom Elements</div>
+
+      <div class="palette-grid">
+        <div
+          class="palette-item"
+          *ngFor="let item of filteredPalette"
+          draggable="true"
+          (dragstart)="onPaletteDragStart($event, item)"
+          (click)="addField(item.kind)"
+        >
+          <span class="swatch" [style.background]="item.bg">{{ item.glyph }}</span>
+          <span>{{ item.label }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right canvas -->
+    <div class="canvas" (dragover)="onCanvasDragOver($event)" (drop)="onCanvasDrop($event)">
+      <div class="canvas-title">Add Your Field</div>
+
+      <div class="empty-hint" *ngIf="fields.length === 0">
+        Drag a field from the left, or click one, to add it here.
+      </div>
+
+      <div class="field-card" *ngFor="let field of fields">
+        <div class="field-card-header" (click)="toggleExpand(field)">
+          <span class="swatch" [style.background]="field.bg">{{ field.glyph }}</span>
+          <span class="field-type">{{ field.displayName }}</span>
+          <span class="badge" *ngIf="field.required">Required</span>
+          <span class="spacer"></span>
+          <button class="chevron" type="button" [class.up]="field.expanded">⌄</button>
+        </div>
+
+        <div class="field-card-body" *ngIf="field.expanded" (click)="$event.stopPropagation()">
+          <div class="row two-col">
+            <div class="field">
+              <label>Field Label <span class="req">*</span></label>
+              <input type="text" placeholder="Enter Filed Label Name" [(ngModel)]="field.label" />
+            </div>
+            <div class="field">
+              <label>Placeholder <span class="req">*</span></label>
+              <input type="text" placeholder="Placeholder" [(ngModel)]="field.placeholder" />
+            </div>
+          </div>
+
+          <div class="row" *ngIf="field.showDescription">
+            <div class="field full">
+              <label>Description</label>
+              <textarea placeholder="Helper text shown under the field" [(ngModel)]="field.description"></textarea>
+            </div>
+          </div>
+
+          <div class="options-block" *ngIf="field.hasOptions">
+            <label>Options</label>
+            <div class="option-row" *ngFor="let opt of field.options; let i = index">
+              <input type="text" [(ngModel)]="field.options[i]" />
+              <button type="button" class="icon-btn danger" (click)="removeOption(field, i)">🗑</button>
+            </div>
+            <button type="button" class="link-btn" (click)="addOption(field)">+ Add option</button>
+          </div>
+
+          <div class="row validation-row" *ngIf="field.showValidation">
+            <select [(ngModel)]="field.validation.type">
+              <option *ngFor="let t of validationTypeOptions" [value]="t">{{ t }}</option>
+            </select>
+            <select [(ngModel)]="field.validation.operator">
+              <option *ngFor="let op of operatorOptions" [value]="op">{{ op }}</option>
+            </select>
+            <input type="text" placeholder="Number" [(ngModel)]="field.validation.value" />
+            <input type="text" placeholder="Custom Error Text" [(ngModel)]="field.validation.errorText" />
+          </div>
+
+          <div class="field-card-footer">
+            <button class="icon-btn" type="button" (click)="duplicateField(field)" title="Duplicate">📋</button>
+            <button class="icon-btn danger" type="button" (click)="removeField(field)" title="Delete">🗑</button>
+            <span class="divider"></span>
+            <span class="required-label">Required</span>
+            <label class="switch">
+              <input type="checkbox" [(ngModel)]="field.required" />
+              <span class="slider"></span>
+            </label>
+            <div class="kebab-wrap">
+              <button class="icon-btn" type="button" (click)="toggleMenu(field, $event)">⋮</button>
+              <div class="kebab-menu" *ngIf="field.menuOpen" (click)="$event.stopPropagation()">
+                <div class="kebab-item" (click)="selectMenuOption(field, 'Show')">Show</div>
+                <div class="kebab-item" (click)="selectMenuOption(field, 'Description')">Description</div>
+                <div class="kebab-item" (click)="selectMenuOption(field, 'Response Validation')">Response Validation</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ INTEGRATION CODE ============ -->
+  <div class="integration" *ngIf="activeTab === 'code'">
+    <div class="integration-left">
+      <div class="link-pill">
+        <span class="link-text">{{ shareLink }}</span>
+        <button class="copy-btn" type="button" (click)="copyLink()">{{ linkCopied ? '✓' : '⧉' }}</button>
+      </div>
+
+      <img class="qr" [src]="qrCodeUrl" alt="Form QR code" *ngIf="qrCodeUrl" />
+
+      <button class="btn btn-primary full-width" type="button" (click)="downloadQr()">
+        <span class="ico">⬇</span> Download
+      </button>
+    </div>
+
+    <div class="integration-right">
+      <div class="code-box">
+        <button class="copy-btn floating" type="button" (click)="copyCode()">{{ codeCopied ? '✓' : '⧉' }}</button>
+        <pre><code>{{ embedSnippet }}</code></pre>
+      </div>
+    </div>
+  </div>
+
+</div>
