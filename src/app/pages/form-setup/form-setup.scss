@@ -13,6 +13,21 @@ body {
   background: #f5f6fa;
 }
 
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400&display=swap');
+
+
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Inter", sans-serif;
+}
+
+body {
+  background: #f5f6fa;
+}
+
 
 .form-title {
   width: 1380px;
@@ -44,7 +59,7 @@ margin-bottom: 20px;
 
 .top-header {
   height: 62px;
-  background: #ffffff;
+  background: #f5f6fa;
   border-bottom: 1px solid #e8e8e8;
 
   display: flex;
@@ -81,6 +96,10 @@ margin-bottom: 20px;
   font-size: 14px;
 
   cursor: pointer;
+}
+
+.container{
+    background-color: #F7F8FA;
 }
 
 .active {
@@ -155,6 +174,33 @@ margin-bottom: 20px;
 .btn-save:hover {
   background: #2247d6;
 }
+
+.tabs-wrapper {
+  margin-top: 20px;
+   margin-left: 18px;
+     margin-right: 18px;
+  background: white;
+
+  border: 1px solid #ececec;
+  border-radius: 10px;
+  opacity: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  background: #ffffff;
+  border-bottom: 1px solid #ececec;
+ padding: 0 16px;
+ 
+  box-sizing: border-box;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 10px;
+  margin-left: auto;
+}
+
 
 /* FORM CARD */
 
@@ -429,28 +475,3 @@ textarea.ng-invalid.ng-touched {
   }
 }
 
-.tabs-wrapper {
-  margin-top: 20px;
-   margin-left: 18px;
-     margin-right: 18px;
-  background: white;
-
-  border: 1px solid #ececec;
-  border-radius: 10px;
-  opacity: 1;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-
-  background: #ffffff;
-  border-bottom: 1px solid #ececec;
- padding: 0 16px;
- 
-  box-sizing: border-box;
-}
-
-.action-buttons {
-  display: flex;
-  gap: 10px;
-  margin-left: auto;
-}

@@ -1,6 +1,8 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { DragDropModule } from '@angular/cdk/drag-drop';
+import { Router } from '@angular/router';
 
 type FieldKind =
   | 'single-line'
@@ -30,6 +32,7 @@ interface FieldValidation {
   errorText: string;
 }
 
+
 interface CanvasField {
   id: string;
   kind: FieldKind;
@@ -49,55 +52,36 @@ interface CanvasField {
   options: string[];
 }
 
-// Form Setup tab is intentionally not implemented (per request: start from image 2).
-type TabKey = 'setup' | 'builder' | 'code';
 
 @Component({
   selector: 'app-form-builder',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, DragDropModule],
   templateUrl: './form-builder.html',
   styleUrl: './form-builder.scss',
 })
 export class FormBuilder {
-  // ---------- Tabs ----------
-  activeTab: TabKey = 'builder';
 
-  selectTab(tab: TabKey) {
-    if (tab === 'setup') return; // not implemented in this build
-    this.activeTab = tab;
-    if (tab === 'code') this.generateIntegration();
-  }
+  constructor(private router: Router) {}
 
-  goNext() {
-    if (this.activeTab === 'builder') {
-      this.activeTab = 'code';
-      this.generateIntegration();
-    }
-  }
-
-  cancel() {
-    // Hook up to your routing / parent close logic.
-    console.log('Form builder cancelled');
-  }
-
-  // ---------- Form Builder tab ----------
-  searchTerm = '';
 
   palette: PaletteItem[] = [
-    { kind: 'single-line', label: 'Single Line', glyph: 'T', bg: '#fde4cf' },
-    { kind: 'paragraph', label: 'Paragraph', glyph: '≡', bg: '#d7f5e3' },
-    { kind: 'checkbox', label: 'Checkbox', glyph: '✓', bg: '#fdf3c7' },
-    { kind: 'dropdown', label: 'Dropdown', glyph: '▾', bg: '#fde2e1' },
-    { kind: 'radio', label: 'Radio Button', glyph: '◉', bg: '#dde6fb' },
-    { kind: 'date', label: 'Date Picker', glyph: '▦', bg: '#fde4cf' },
-    { kind: 'time', label: 'Time Picker', glyph: '◷', bg: '#d7f5e3' },
-    { kind: 'upload', label: 'Upload File', glyph: '⇧', bg: '#e3e0fb' },
-    { kind: 'rating-star', label: 'Rating Star', glyph: '★', bg: '#fdf3c7' },
-    { kind: 'image', label: 'Image', glyph: '▣', bg: '#dde6fb' },
-    { kind: 'terms', label: 'Terms & Conditions', glyph: '§', bg: '#fde2e1' },
-    { kind: 'rating-number', label: 'Rating Number', glyph: '#', bg: '#d7f5e3' },
+    { kind: 'single-line', label: 'Single Line', glyph: '/assets/icons-sidebar/icon-1.png', bg: '#fde4cf' },
+    { kind: 'paragraph', label: 'Paragraph', glyph: '/assets/icons-sidebar/icon-2.png', bg: '#d7f5e3' },
+    { kind: 'checkbox', label: 'Checkbox', glyph: '/assets/icons-sidebar/icon-3.png', bg: '#fdf3c7' },
+    { kind: 'dropdown', label: 'Dropdown', glyph: '/assets/icons-sidebar/icon-4.png', bg: '#fde2e1' },
+    { kind: 'radio', label: 'Radio Button', glyph: '/assets/icons-sidebar/icon-5.png', bg: '#dde6fb' },
+    { kind: 'date', label: 'Date Picker', glyph: '/assets/icons-sidebar/icon-6.png', bg: '#fde4cf' },
+    { kind: 'time', label: 'Time Picker', glyph: '/assets/icons-sidebar/icon-7.png', bg: '#d7f5e3' },
+    { kind: 'upload', label: 'Upload File', glyph: '/assets/icons-sidebar/icon-8.png', bg: '#e3e0fb' },
+    { kind: 'rating-star', label: 'Rating Star', glyph: '/assets/icons-sidebar/icon-9.png', bg: '#fdf3c7' },
+    { kind: 'image', label: 'Image', glyph: '/assets/icons-sidebar/icon-10.png', bg: '#dde6fb' },
+    { kind: 'terms', label: 'Terms & Conditions', glyph: '/assets/icons-sidebar/icon-11.png', bg: '#fde2e1' },
+    { kind: 'rating-number', label: 'Rating Number', glyph: '/assets/icons-sidebar/icon-12.png', bg: '#d7f5e3' },
   ];
+
+
+  searchTerm = '';
 
   get filteredPalette(): PaletteItem[] {
     const term = this.searchTerm.trim().toLowerCase();
@@ -127,6 +111,7 @@ export class FormBuilder {
     'Is Number',
     'Whole Number',
   ];
+
 
   private displayName(kind: FieldKind): string {
     switch (kind) {
@@ -180,11 +165,15 @@ export class FormBuilder {
       showValidation: false,
       validation: { type: 'Number', operator: 'Greater Then', value: '', errorText: '' },
       hasOptions: this.hasOptionsList(kind),
-      options: this.hasOptionsList(kind) ? ['Option 1', 'Option 2'] : [],
+      options: this.hasOptionsList(kind) ? [""] : [],
     };
-    // collapse existing cards, keep the new one open — matches the Figma behaviour
+   
     this.fields.forEach((f) => (f.expanded = false));
     this.fields.push(field);
+  }
+
+  trackByIndex(index: number): number {
+    return index;
   }
 
   toggleExpand(field: CanvasField) {
@@ -201,6 +190,7 @@ export class FormBuilder {
   closeMenus() {
     this.fields.forEach((f) => (f.menuOpen = false));
   }
+
 
   selectMenuOption(field: CanvasField, option: 'Show' | 'Description' | 'Response Validation') {
     if (option === 'Description') field.showDescription = !field.showDescription;
@@ -222,15 +212,15 @@ export class FormBuilder {
   }
 
   addOption(field: CanvasField) {
-    field.options.push('Option ' + (field.options.length + 1));
+    field.options.push("");
   }
 
   removeOption(field: CanvasField, index: number) {
     field.options.splice(index, 1);
   }
 
-  // Drag and drop from the palette onto the canvas
   draggingKind: FieldKind | null = null;
+
 
   onPaletteDragStart(event: DragEvent, item: PaletteItem) {
     this.draggingKind = item.kind;
@@ -249,86 +239,31 @@ export class FormBuilder {
     this.draggingKind = null;
   }
 
-  // ---------- Integration Code tab ----------
-  shareLink = '';
-  formId = '';
-  qrCodeUrl = '';
-  embedSnippet = '';
-  linkCopied = false;
-  codeCopied = false;
 
-  private adjectives = ['colorably', 'silvery', 'amberly', 'brightly', 'quietly', 'swiftly'];
-  private nouns = ['trypanosomal', 'meridian', 'cascade', 'lumen', 'horizon', 'baseline'];
+   cancel() {
 
-  private randomFrom(list: string[]): string {
-    return list[Math.floor(Math.random() * list.length)];
-  }
 
-  private randomId(length: number): string {
-    const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
-    let out = '';
-    for (let i = 0; i < length; i++) out += chars[Math.floor(Math.random() * chars.length)];
-    return out;
-  }
+    if(this.fields.length===0){
+      alert("No field is selected");
+      return;
+    }
+    let res=confirm("Are you sure you want to cancel this form ?")
 
-  generateIntegration() {
-    if (this.shareLink) return; // only generate once per session unless reset
+    if(res){
+      this.fields=[];
+    }
+   }
 
-    const subdomain = `${this.randomFrom(this.adjectives)}-${this.randomFrom(this.nouns)}-${this.randomId(7)}`;
-    this.formId = `${this.randomId(6)}-${Math.floor(1000 + Math.random() * 9000)}-${this.randomId(2)}`;
-    this.shareLink = `https://${subdomain}.ngrok-free.dev/app/inquiry-form/${this.formId}`;
-    this.qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(
-      this.shareLink
-    )}`;
+  publishForm(){}
 
-    this.embedSnippet = `<div id="inquiry-form-content"></div>
-<script>
-(function() {
-  var container = document.getElementById("inquiry-form-content");
-  if (container) {
-    var iframe = document.createElement("iframe");
-    iframe.src = "${this.shareLink}";
-    iframe.style.cssText = "width:100%; border:none; display:block; overflow:hidden; transition: height 0.2s ease-in-out;";
-    container.appendChild(iframe);
+  preview() {
+  localStorage.setItem(
+    'previewForm',
+    JSON.stringify(this.fields)
+  );
 
-    window.addEventListener("message", function(event) {
-      if (event.data && event.data.height) {
-        iframe.style.height = event.data.height + "px";
-      }
-    });
-  }
-})();
-</script>`;
-  }
+  this.router.navigate(['/preview']);
+}
 
-  regenerateLink() {
-    this.shareLink = '';
-    this.generateIntegration();
-  }
 
-  copyLink() {
-    navigator.clipboard?.writeText(this.shareLink).then(() => {
-      this.linkCopied = true;
-      setTimeout(() => (this.linkCopied = false), 1500);
-    });
-  }
-
-  copyCode() {
-    navigator.clipboard?.writeText(this.embedSnippet).then(() => {
-      this.codeCopied = true;
-      setTimeout(() => (this.codeCopied = false), 1500);
-    });
-  }
-
-  downloadQr() {
-    const a = document.createElement('a');
-    a.href = this.qrCodeUrl;
-    a.download = 'form-qr-code.png';
-    a.target = '_blank';
-    a.click();
-  }
-
-  publishForm() {
-    console.log('Publishing form', { fields: this.fields, link: this.shareLink });
-  }
 }

@@ -1,48 +1,44 @@
+<div class="container">
+
+    <h1 class="form-title">FORM BUILDER</h1>
+
+    <div class="tabs-wrapper">
+
+        <div routerLink="/form-setup"   class="tab active">
+            <img src="assets/images/frame-1.png" alt="">
+            Form Setup
+        </div>
+
+        <div routerLink="/form-builder"  class="tab ">
+            <img src="assets/images/frame-2.png" alt="">
+            Form Builder
+        </div>
+
+        <div routerLink="/integration"  class="tab">
+            <img src="assets/images/frame-3.png" alt="">
+            Integration Code
+        </div>
 
 
+     
+         <div class="action-buttons">
+
+            <button type="button" class="btn-cancel" (click)="cancel()">
+                <img src="assets/images/vector-2.png" alt="">
+                Cancel
+            </button>
+
+          
+            <button type="button" class="btn-save" (click)="saveAndNext()">
+                <img src="assets/images/vector-1.png" alt="">
+                Save & Next
+            </button>
+           
+        </div> 
+    </div>
 
 
 <form [formGroup]="form" class="page-container">
-  <h1 class="form-title">FORM BUILDER</h1>
-
-  <div class="tabs-wrapper">
-
-   <div class="tab active ">
-      <img src="assets/images/frame-1.png" alt=""> 
-      Form Setup
-</div>
-
-<div class="tab">
-   <img src="assets/images/frame-2.png" alt=""> 
-  Form Builder
-</div>
-
-<div class="tab">
-   <img src="assets/images/frame-3.png" alt=""> 
-  Integration Code
-</div>
-
-    <div class="action-buttons">
-
-      <button
-        type="button"
-        class="btn-cancel"
-        (click)="cancel()">
-        <img src="assets/images/vector-2.png" alt=""> 
- Cancel
-      </button>
-
-      <button
-        type="button"
-        class="btn-save"
-        (click)="saveAndNext()">
-       <img src="assets/images/vector-1.png" alt="">
- Save & Next
-      </button>
-
-    </div>
-
-  </div>
 
   <div class="form-card">
 

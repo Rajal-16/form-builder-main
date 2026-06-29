@@ -1,19 +1,16 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import {
-  FormBuilder,
-  FormGroup,
-  Validators,
-  ReactiveFormsModule
-} from '@angular/forms';
+import { FormBuilder, FormGroup , Validators , ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+
 
 @Component({
   selector: 'app-form-setup',
   standalone: true,
   imports: [
     CommonModule,
-    ReactiveFormsModule
+    ReactiveFormsModule,
+ 
     
   ],
   templateUrl: './form-setup.html',
@@ -22,8 +19,6 @@ import { Router } from '@angular/router';
 export class FormSetupComponent {
 
   form: FormGroup;
-
-  activeTab: 'setup' | 'builder' | 'integration' = 'setup';
 
   branches = [
     'Computer Engineering',
@@ -102,8 +97,7 @@ export class FormSetupComponent {
     'formSetupData',
     JSON.stringify(this.form.value)
   );
-
- 
+  
   this.router.navigate(['/form-builder']);
 }
 
@@ -127,8 +121,7 @@ export class FormSetupComponent {
 
   private loadForm() {
 
-    const saved =
-      localStorage.getItem('formSetup');
+    const saved = localStorage.getItem('formSetup');
 
     if (saved) {
       this.form.patchValue(
